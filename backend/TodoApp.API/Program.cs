@@ -13,8 +13,20 @@ builder.Services.AddControllers();
 // Database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
     ?? "Data Source=app.db";
+var useInMemoryDb = builder.Environment.IsEnvironment("Testing")
+    || builder.Configuration.GetValue<bool>("UseInMemoryDatabase");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(connectionString));
+{
+    if (useInMemoryDb)
+    {
+        options.UseInMemoryDatabase("TodoAppTestDb");
+    }
+    else
+    {
+        options.UseSqlite(connectionString);
+    }
+});
 
 // Services
 builder.Services.AddScoped<ITodoService, TodoService>();
@@ -39,11 +51,14 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Apply migrations
+// Apply migrations for production database only
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    if (!app.Environment.IsEnvironment("Testing"))
+    {
+        db.Database.Migrate();
+    }
 }
 
 // Configure the HTTP request pipeline
