@@ -27,5 +27,9 @@ public class UpdateTodoRequestValidator : AbstractValidator<UpdateTodoRequest>
             .Must(d => d > DateTime.UtcNow)
             .WithMessage("Due date must be in the future.")
             .When(x => x.DueDate.HasValue);
+
+        RuleFor(x => x)
+            .Must(x => !(x.ClearDueDate == true && x.DueDate.HasValue))
+            .WithMessage("Provide either dueDate or clearDueDate=true, not both.");
     }
 }

@@ -10,4 +10,5 @@ public class UpdateTodoRequest
     public string? Priority { get; set; }
     public bool? IsComplete { get; set; }
     public DateTime? DueDate { get; set; }
+    public bool? ClearDueDate { get; set; }
 }

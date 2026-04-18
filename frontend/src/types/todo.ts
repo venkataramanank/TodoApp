@@ -24,6 +24,7 @@ export interface UpdateTodoPayload {
   description?: string;
   priority?: Priority;
   dueDate?: string | null;
+  clearDueDate?: boolean;
   isComplete?: boolean;
 }
 

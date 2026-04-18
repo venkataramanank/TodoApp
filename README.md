@@ -1,161 +1,150 @@
 # TodoApp
 
-A full-stack Todo application built with ASP.NET Core backend and React frontend, featuring user-scoped todos with CRUD operations, filtering, pagination, and real-time updates.
+Small full-stack todo app built with ASP.NET Core and React.
+
+## Stack
+
+- Backend: ASP.NET Core Web API (.NET 10), EF Core, SQLite, FluentValidation
+- Frontend: React, TypeScript, Vite, React Query, Axios
+- Tests: xUnit (backend), Vitest + React Testing Library (frontend)
+
+## Layout
+
+- backend/TodoApp.API: API project
+- backend/TodoApp.API.Tests: backend functional tests
+- frontend: React app
 
 ## Features
 
-- **User-Scoped Todos**: Each user has their own set of todos, identified via `X-User-Id` header
-- **CRUD Operations**: Create, read, update, and delete todos
-- **Filtering & Pagination**: Filter by status (complete/incomplete) and priority (low/medium/high), with sortable pagination
-- **Real-Time Updates**: Frontend uses React Query for efficient data fetching and caching
-- **Validation**: Input validation on both frontend and backend
-- **Responsive UI**: Clean, modern interface with CSS styling
-- **API Documentation**: Swagger/OpenAPI documentation for backend endpoints
+- Create, read, update, and delete todos
+- User-scoped data through X-User-Id
+- Filtering, sorting, and pagination
+- Request validation and consistent error responses
+- Swagger docs for API exploration
 
-## Architecture
+## Run Locally
 
-### Backend (ASP.NET Core)
-- **Framework**: .NET 10.0, ASP.NET Core Web API
-- **ORM**: Entity Framework Core with SQLite database
-- **Validation**: FluentValidation for request models
-- **Documentation**: Swashbuckle (Swagger)
-- **Architecture**: MVC pattern with service layer for business logic
+### Prerequisites
 
-### Frontend (React)
-- **Framework**: React 18 with TypeScript
-- **Build Tool**: Vite
-- **State Management**: React Query v5 for server state
-- **HTTP Client**: Axios with interceptors
-- **Styling**: Custom CSS
+- .NET SDK 10
+- Node.js 18+
+- npm
 
-## Tech Stack
+### Start Backend
 
-- **Backend**: C#, ASP.NET Core, Entity Framework Core, SQLite, FluentValidation, Swashbuckle
-- **Frontend**: TypeScript, React, Vite, React Query, Axios
-- **Database**: SQLite (development), configurable for production
-- **Deployment**: Local development with hot reload
-
-## Prerequisites
-
-- .NET 10.0 SDK
-- Node.js 18+ and npm
-- Git
-
-## Setup Instructions
-
-### Backend Setup
-
-1. Navigate to the backend directory:
-   ```bash
-   cd backend/TodoApp.API
-   ```
-
-2. Restore dependencies:
-   ```bash
-   dotnet restore
-   ```
-
-3. Run database migrations:
-   ```bash
-   dotnet ef database update
-   ```
-
-4. Start the backend server:
-   ```bash
-   dotnet run --urls http://localhost:5001
-   ```
-
-The API will be available at `http://localhost:5001` with Swagger docs at `http://localhost:5001/swagger`.
-
-### Frontend Setup
-
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-The app will be available at `http://localhost:5173` (or next available port).
-
-### Environment Configuration
-
-For production deployment, configure the following environment variables:
-
-- `ASPNETCORE_ENVIRONMENT`: Set to `Production`
-- `ConnectionStrings__DefaultConnection`: Database connection string (defaults to SQLite file)
-- `ASPNETCORE_URLS`: Server URLs (defaults to http://localhost:5000)
-
-## API Endpoints
-
-- `GET /api/todos` - Get paginated todos with optional filters
-- `POST /api/todos` - Create a new todo
-- `PUT /api/todos/{id}` - Update an existing todo
-- `DELETE /api/todos/{id}` - Delete a todo
-
-All endpoints require `X-User-Id` header for user scoping.
-
-## Database Schema
-
-- **Users**: Stores user information
-- **Todos**: Stores todo items with foreign key to Users
-  - Fields: Id, Title, Description, IsComplete, Priority, DueDate, CreatedAt, UpdatedAt, UserId
-
-## Development
-
-### Running Tests
-
-Backend tests (if implemented):
 ```bash
 cd backend/TodoApp.API
+dotnet restore
+dotnet ef database update
+dotnet run
+```
+
+Backend URLs:
+
+- http://localhost:5080
+- http://localhost:5080/swagger
+
+### Start Frontend
+
+In another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend URL:
+
+- http://localhost:5173
+
+### Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Docker URLs:
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:5080
+- Swagger: http://localhost:5080/swagger
+
+## API
+
+Base URL:
+
+- http://localhost:5080/api
+
+Required header:
+
+- X-User-Id: 00000000-0000-0000-0000-000000000001
+
+Routes:
+
+- GET /api/todos
+- GET /api/todos/{id}
+- POST /api/todos
+- PUT /api/todos/{id}
+- DELETE /api/todos/{id}
+- GET /api/health
+
+Update due date behavior:
+
+- Send dueDate with a future value to set/update it.
+- Send clearDueDate=true to clear an existing due date.
+- Do not send both dueDate and clearDueDate=true in the same request.
+- Due dates are validated against the current UTC time on the backend.
+
+## Tests
+
+Backend:
+
+```bash
+cd backend/TodoApp.API.Tests
 dotnet test
 ```
 
-Frontend tests (if implemented):
+Frontend:
+
 ```bash
 cd frontend
-npm test
+npm test -- --run
 ```
 
-### Building for Production
+## Build
 
 Backend:
+
 ```bash
 cd backend/TodoApp.API
-dotnet publish -c Release
+dotnet publish -c Release -o ./publish
 ```
 
 Frontend:
+
 ```bash
 cd frontend
 npm run build
 ```
 
-## Production Considerations
+## Frontend Config
 
-- **Security**: Implement authentication/authorization, HTTPS, input sanitization
-- **Performance**: Add caching, database indexing, CDN for static assets
-- **Monitoring**: Add logging, health checks, metrics
-- **Scalability**: Consider database migration to PostgreSQL/MySQL, containerization with Docker
-- **Error Handling**: Global exception handling, user-friendly error messages
-- **CORS**: Configured for development; restrict origins in production
+Set the API URL in frontend/.env:
 
-## Contributing
+```env
+VITE_API_URL=http://localhost:5080/api
+```
 
-1. Fork the repository
-2. Create a feature branch
-3. Make changes with clean, well-structured code
-4. Test thoroughly
-5. Submit a pull request
+## Design Notes
 
-## License
+- User scoping is handled with the `X-User-Id` header. This is a lightweight stand-in for real authentication so ownership rules are explicit in the API.
+- SQLite keeps local setup simple and reproducible.
+- React Query handles API caching and invalidation for the UI.
+- If this were extended further, the next steps would be real authentication, Docker-first local setup, and a production database such as Postgres.
 
-This project is licensed under the MIT License.
+## Notes
+
+- Local development uses SQLite.
+- Backend integration tests use EF Core in-memory database.
+- CORS is open in local development.

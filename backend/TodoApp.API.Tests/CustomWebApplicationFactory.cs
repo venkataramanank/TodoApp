@@ -29,5 +29,17 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     {
         // The model already seeds the default user and sample todos via OnModelCreating.
         // When using EnsureCreated, the in-memory database includes that seeded data.
+        var secondUserId = new Guid("00000000-0000-0000-0000-000000000002");
+        if (!db.Users.Any(u => u.UserId == secondUserId))
+        {
+            db.Users.Add(new User
+            {
+                UserId = secondUserId,
+                Email = "second-user@example.com",
+                Name = "Second User",
+                CreatedAt = new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc)
+            });
+            db.SaveChanges();
+        }
     }
 }

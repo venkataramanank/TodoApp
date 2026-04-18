@@ -140,8 +140,14 @@ public class TodoService : ITodoService
             Enum.TryParse<Priority>(request.Priority, ignoreCase: true, out var priorityEnum))
             todo.Priority = priorityEnum;
 
-        if (request.DueDate.HasValue)
+        if (request.ClearDueDate == true)
+        {
+            todo.DueDate = null;
+        }
+        else if (request.DueDate.HasValue)
+        {
             todo.DueDate = request.DueDate.Value;
+        }
 
         todo.UpdatedAt = DateTime.UtcNow;
 
