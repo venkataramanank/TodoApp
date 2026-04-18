@@ -141,7 +141,7 @@ VITE_API_URL=http://localhost:5080/api
 - User scoping is handled with the `X-User-Id` header. This is a lightweight stand-in for real authentication so ownership rules are explicit in the API.
 - SQLite keeps local setup simple and reproducible.
 - React Query handles API caching and invalidation for the UI.
-- If this were extended further, the next steps would be real authentication, Docker-first local setup, and a production database such as Postgres.
+- If this were extended further, the next steps would be real authentication and a production database such as Postgres, while building on the existing Docker-based local workflow.
 
 ## Notes
 
