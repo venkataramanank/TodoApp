@@ -1,0 +1,20 @@
+using Microsoft.AspNetCore.Mvc;
+
+namespace TodoApp.API.Controllers;
+
+/// <summary>
+/// Health check controller.
+/// </summary>
+[ApiController]
+[Route("api/[controller]")]
+public class HealthController : ControllerBase
+{
+    /// <summary>
+    /// Health check endpoint to verify API availability.
+    /// </summary>
+    [HttpGet]
+    public IActionResult Get()
+    {
+        return Ok(new { status = "healthy", timestamp = DateTime.UtcNow });
+    }
+}
